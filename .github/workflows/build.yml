@@ -38,7 +38,7 @@ jobs:
             -fuse-ld=lld \
             -framework Foundation -framework CoreBluetooth -framework UIKit \
             -install_name @executable_path/ZJTKit.dylib \
-            Sources/ZJTConfig.m Sources/ZJTFrame.m Sources/ZJTRolling.m Sources/ZJTDeviceManager.m \
+            Sources/ZJTConfig.m Sources/ZJTFrame.m Sources/ZJTRolling.m Sources/ZJTDeviceManager.m Sources/ZJTEntry.m \
             -o build/ZJTKit.dylib 2>&1 | tail -30
           ls -lh build/
           file build/ZJTKit.dylib
