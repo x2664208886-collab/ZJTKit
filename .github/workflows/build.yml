@@ -26,17 +26,19 @@ jobs:
           ls "$HOME/sdk"
       - name: build
         run: |
+          set -o pipefail
           SDK=$(ls -d "$HOME"/sdk/*.sdk | head -1)
           echo "SDK=$SDK"
           mkdir -p build
           clang -target arm64-apple-ios14.0 -isysroot "$SDK" \
             -dynamiclib -fobjc-arc -fblocks -O2 -I. \
+            -Wno-deprecated-declarations \
             -framework Foundation -framework CoreBluetooth -framework UIKit \
             -install_name @executable_path/ZJTKit.dylib \
             Sources/ZJTConfig.m Sources/ZJTFrame.m Sources/ZJTRolling.m Sources/ZJTDeviceManager.m \
             -o build/ZJTKit.dylib 2>&1 | tail -40
-          ls -lh build/ || true
-          file build/ZJTKit.dylib || true
+          ls -lh build/
+          file build/ZJTKit.dylib
       - uses: actions/upload-artifact@v4
         with:
           name: ZJTKit-dylib
