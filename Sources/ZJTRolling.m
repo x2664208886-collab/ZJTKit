@@ -384,7 +384,7 @@ static inline uint32_t keeloqIdx(uint32_t d) {
 
 + (NSNumber *)matchKeeLoqKeyForPlain:(uint32_t)plain cipher:(uint32_t)cipher
                           candidates:(NSArray<NSNumber *> *)candidates {
-    if (!candidates) candidates = [self keeloqKeyCandidates];
+    if (!candidates) candidates = [self keeLoqKeyCandidates];
     for (NSNumber *k in candidates) {
         if ([self keeLoqEncrypt:plain key:k.unsignedLongLongValue] == cipher) return k;
     }
@@ -392,7 +392,7 @@ static inline uint32_t keeloqIdx(uint32_t d) {
 }
 
 + (BOOL)keeLoqSelfTest {
-    uint32_t p = 0x12345678, k = 0x5CEC67A99B3A5E15ULL;
+    uint32_t p = 0x12345678; uint64_t k = 0x5CEC67A99B3A5E15ULL;
     return [self keeLoqDecrypt:[self keeLoqEncrypt:p key:k] key:k] == p;
 }
 
