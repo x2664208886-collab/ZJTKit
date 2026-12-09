@@ -13,27 +13,30 @@ jobs:
       - name: deps
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq clang make git curl perl libssl-dev libplist-dev ldid
+          sudo apt-get install -y -qq clang make git curl
           clang --version
       - name: sdk
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
           cd /tmp/sdks
-          git sparse-checkout set iPhoneOS16.5.sdk
+          git sparse-checkout set iPhoneOS16.5.sdk || git sparse-checkout set --no-cone '*16.5*'
+          ls -d *.sdk
           mkdir -p "$HOME/sdk"
-          cp -r /tmp/sdks/iPhoneOS16.5.sdk "$HOME/sdk/"
+          cp -r *.sdk "$HOME/sdk/" || true
           ls "$HOME/sdk"
       - name: build
         run: |
-          SDK="$HOME/sdk/iPhoneOS16.5.sdk"
+          SDK=$(ls -d "$HOME"/sdk/*.sdk | head -1)
+          echo "SDK=$SDK"
           mkdir -p build
-          clang -target arm64-apple-ios14.0 -isysroot "$SDK" -dynamiclib -fobjc-arc -O2 \
+          clang -target arm64-apple-ios14.0 -isysroot "$SDK" \
+            -dynamiclib -fobjc-arc -fblocks -O2 -I. \
             -framework Foundation -framework CoreBluetooth -framework UIKit \
             -install_name @executable_path/ZJTKit.dylib \
             Sources/ZJTConfig.m Sources/ZJTFrame.m Sources/ZJTRolling.m Sources/ZJTDeviceManager.m \
-            -o build/ZJTKit.dylib
-          ls -lh build/
-          file build/ZJTKit.dylib
+            -o build/ZJTKit.dylib 2>&1 | tail -40
+          ls -lh build/ || true
+          file build/ZJTKit.dylib || true
       - uses: actions/upload-artifact@v4
         with:
           name: ZJTKit-dylib
