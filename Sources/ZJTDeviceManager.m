@@ -362,7 +362,7 @@ static const uint8_t kCmdDefaults  = 0x30;
 
 - (void)transmit:(NSData *)frame completion:(void (^)(BOOL, NSError *))completion {
     CBCharacteristicWriteType t = (self.tx.properties & CBCharacteristicPropertyWrite)
-        ? CBCharacteristicWriteTypeWithResponse : CBCharacteristicWriteTypeWithoutResponse;
+        ? CBCharacteristicWriteWithResponse : CBCharacteristicWriteWithoutResponse;
     [self log:@"TX  %@  %@", self.tx.UUID.UUIDString, [ZJTFrame dataToHex:frame]];
     if (self.probing) { @synchronized (self.probeLines) {
         [self.probeLines addObject:[NSString stringWithFormat:@"RAW-TX %@", [ZJTFrame dataToHex:frame]]];
